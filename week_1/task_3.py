@@ -13,20 +13,16 @@ def check_key_task(task):
 
     Функция написана для использования в конструкции match/case
     """
-    try:
-        if "name" not in task:
-            return "incorrect_task"
-        elif "name" in task and "status" in task and "date" in task:
-            return "full_task"
-        elif "status" not in task and "date" not in task:
-            return "task_not_status_date"
-        elif set(("name", "date")) <= task.keys():
-            return "task_not_status"
-        elif set(("name", "status")) <= task.keys():
-            return "task_not_date"
-
-    except TypeError:
+    if type(task) != dict or "name" not in task:
         return "incorrect_task"
+    elif "name" in task and "status" in task and "date" in task:
+        return "full_task"
+    elif "status" not in task and "date" not in task:
+        return "task_not_status_date"
+    elif "name" in task and "date" in task and "status" not in task:
+        return "task_not_status"
+    elif "name" in task and "status" in task and "date" not in task:
+        return "task_not_date"
 
 
 def validate_date(task):
@@ -39,7 +35,6 @@ def validate_date(task):
     формат, то возвращается 9999-99-99
     С помощью функции strptime() из библиотеки datetime мы получаем корректную дату
     """
-    INVALID_DATE_MARKER = "9999-99-99"
 
     format_time = [
         "%d.%m.%Y",
@@ -128,18 +123,20 @@ def sorted_list_tasks(tasks):
     return sort_list_1 + sort_list_3 + sort_list_4 + sort_list_2
 
 
-list_tasks = [
-    {"name": "Али", "status": "Выполнено", "date": "17.05.2026"},
-    {"name": "София", "status": "В работе", "date": "2026-05-11"},
-    {"name": "Синергет 5", "status": "В работе", "date": "2026-04-21"},
-    {"name": "Карат", "status": "В работе"},
-    {"name": "Синергет 4", "status": "В работе"},
-    {"name": "Синергет 1"},
-    {"name": "Синергет 4", "date": "31.12.2027"},
-    {"name": "Синергет 5", "status": "", "date": ""},
-]
-
 if __name__ == "__main__":
+    INVALID_DATE_MARKER = "9999-99-99"
+
+    list_tasks = [
+        {"name": "Али", "status": "Выполнено", "date": "17.05.2026"},
+        {"name": "София", "status": "В работе", "date": "2026-05-11"},
+        {"name": "Синергет 5", "status": "В работе", "date": "2026-04-21"},
+        {"name": "Карат", "status": "В работе"},
+        {"name": "Синергет 4", "status": "В работе"},
+        {"name": "Синергет 1"},
+        {"name": "Синергет 4", "date": "31.12.2027"},
+        {"name": "Синергет 5", "status": "", "date": ""},
+    ]
+
     print(sorted_list_tasks(list_tasks))
 
 

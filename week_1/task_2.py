@@ -26,20 +26,20 @@ def count_word(text):
     if not text.strip():
         raise ValueError("Пустая строка")
 
-    dict_words = {}
+    word_counts = {}
     for word in text.lower().split():
         filtered_word = word.strip(string.punctuation + "«»—–…“”‘’№")
         if len(filtered_word) >= 2:
-            dict_words[filtered_word] = dict_words.get(filtered_word, 0) + 1
+            word_counts[filtered_word] = word_counts.get(filtered_word, 0) + 1
 
-    if not dict_words:
+    if not word_counts:
         raise ValueError("Передаваемая строка не содержит слов")
-    
-    return dict_words
+
+    return word_counts
+
 
 if __name__ == "__main__":
-    
-    print(count_word("а"))
+    print(count_word("а a"))
 
 # Тест-кейсы
 #  count_word("python3") -  # {'python3': 1}
@@ -48,7 +48,7 @@ if __name__ == "__main__":
 #  count_word("«привет» привет") - {'привет': 2}
 #  count_word("") - ValueError: Пустая строка
 #  count_word("а") - ValueError: Передаваемая строка не содержит слов
-#  count_word("а a") - {'а': 1, 'a': 1} - т.к одна буква русская, а другая английская
+#  count_word("а a") - ValueError: Передаваемая строка не содержит слов
 #  count_word("аб") - {'аб': 1}
 #  count_word("Привет, привет!!") - {'привет': 2}
 #  count_word("по-русски") - {'по-русски': 1}

@@ -4,7 +4,7 @@
 """
 
 
-def count_lines(file_name):
+def count_lines(filename):
     """
     Функция подсчета строк из файла.
     Функция принимает 1 аргумент(имя файла в формате str)
@@ -17,15 +17,15 @@ def count_lines(file_name):
     но будет хоть 1 символ, это будет считаться за строку.
     Если файл не будет найден в каталоге, то отобразится ошибка FileNotFoundError
     """
-    if type(file_name) is not str:
-        raise TypeError(f"Передаваемый аргумент '{file_name}' не является строкой")
+    if type(filename) is not str:
+        raise TypeError(f"Передаваемый аргумент '{filename}' не является строкой")
 
-    with open(file_name, "r", encoding="utf-8") as file:
-        number_lines = 0
+    with open(filename, "r", encoding="utf-8") as file:
+        line_count = 0
         for line in file:
-            number_lines += 1
+            line_count += 1
 
-    return number_lines
+    return line_count
 
 
 #  count_lines(1) - TypeError: Передаваемый аргумент '1' не является строкой
@@ -38,7 +38,7 @@ def count_lines(file_name):
 #  'x' - 1
 
 
-def write_count_lines(file_name, number_lines):
+def write_count_lines(filename, line_count):
     """
     Функция для создания файла и записи целого неотрицательного числа
     Функция принимает 2 аргумента, file_name - имя файла, который нужно создать и
@@ -51,24 +51,23 @@ def write_count_lines(file_name, number_lines):
     'w' - перезаписывает результат в файле. Результат записывает с '\n', чтобы в консоли
     результат не прилипал к строке ввода
     """
-    if type(file_name) is not str:
-        raise TypeError(f"Файл не создан. Некорректное имя файла: '{file_name}'")
-    if type(number_lines) is not int:
+    if type(filename) is not str:
+        raise TypeError(f"Файл не создан. Некорректное имя файла: '{filename}'")
+    if type(line_count) is not int:
         raise TypeError(
-            f"Запись прервалась. Передаваемый аргумент '{number_lines}' не является целым числом"
+            f"Запись прервалась. Передаваемый аргумент '{line_count}' не является целым числом"
         )
-    if number_lines < 0:
+    if line_count < 0:
         raise ValueError(
-            f"Запись прервалась. Передаваемый аргумент '{number_lines}' должен быть неотрицательным числом"
+            f"Запись прервалась. Передаваемый аргумент '{line_count}' должен быть неотрицательным числом"
         )
 
-    with open(file_name, "w", encoding="utf-8") as file:
-        number_lines_str = str(number_lines) + "\n"
+    with open(filename, "w", encoding="utf-8") as file:
+        number_lines_str = str(line_count) + "\n"
         file.write(number_lines_str)
 
 
 if __name__ == "__main__":
-
     write_count_lines("res.txt", count_lines("text.txt"))
 
 
