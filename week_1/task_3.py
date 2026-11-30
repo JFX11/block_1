@@ -16,13 +16,13 @@ def check_key_task(task):
     try:
         if "name" not in task:
             return "incorrect_task"
-        elif "name" in task and "status" in task and "date" in task:
+        elif set(('name', 'status', 'date')) <= task.keys():
             return "full_task"
-        elif "status" not in task and "date" not in task:
+        elif not set(("status", "date")) <= task.keys():
             return "task_not_status_date"
-        elif "date" in task and "status" not in task:
+        elif set(('name', 'status')) <= task.keys():
             return "task_not_status"
-        elif "status" in task and "date" not in task:
+        elif set(('name', 'date')) <= task.keys():
             return "task_not_date"
 
     except TypeError:
@@ -39,7 +39,8 @@ def validate_date(task):
     формат, то возвращается 9999-99-99
     С помощью функции strptime() из библиотеки datetime мы получаем корректную дату
     """
-
+    INVALID_DATE_MARKER = "9999-99-99"
+    
     format_time = [
         "%d.%m.%Y",
         "%Y.%m.%d",
@@ -53,7 +54,7 @@ def validate_date(task):
         except (TypeError, ValueError):
             continue
 
-    return "9999-99-99"
+    return INVALID_DATE_MARKER
 
 
 def sorted_list_tasks(tasks):
@@ -69,6 +70,9 @@ def sorted_list_tasks(tasks):
     то возвращается пустой список
     Если задача не содержит ключа name - то мы считаем это невалидной задачей
     и не обрабатываем ее
+    Если в задаче есть ключ date, и значение явяляется невалидной датой,
+    то функция validate_date() возвращает заглушку "9999-99-99", для того
+    чтобы такие задачи сортировались в конец списка full_task или task_not_status
 
     Когда проверка прошла, с помощью конструкции match/case вызывается функция
     check_key_task(), на проверку содержимого задачи(Ключи, name, status и date).
@@ -135,7 +139,9 @@ list_tasks = [
     {"name": "Синергет 5", "status": "", "date": ""},
 ]
 
-print(sorted_list_tasks(list_tasks))
+if __name__ == "__main__":
+    
+    print(sorted_list_tasks(list_tasks))
 
 
 #   Тест кейсы:

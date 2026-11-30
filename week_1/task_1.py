@@ -12,6 +12,8 @@ def sum_numbers(list_numbers):
     Если аргумент не явялется списком, то падает исключение TypeError
     Если список пуст - то возвращается - 0
     Если список не имеет четных чисел, то возвращается - 0
+    Если в списке содержаться не целые числа или вообще не числа
+    то они просто пропускаются, выводится print(f'Элемент {num} - не является четным числом')
     """
     if not isinstance(list_numbers, list):
         raise TypeError("Передаваемый объект не является списком.")
@@ -19,17 +21,18 @@ def sum_numbers(list_numbers):
     sum_even_numbers = 0
     for num in list_numbers:
         try:
-            if type(num) == int or (type(num) == str and num.isalnum()):
+            if type(int(num)) == int:
                 num = int(num)
                 if num % 2 == 0:
                     sum_even_numbers += num
         except ValueError:
-            continue
+            print(f'Элемент {num} - не является четным числом')
 
     return sum_even_numbers
 
-
-print(sum_numbers([True, False, 2, "100", "2.8"]))
+if __name__ == "__main__":
+    
+    print(sum_numbers([2, '4', '-2', 'hgf']))
 
 #  Тест кейсы:
 # sum_numbers('lsd') - TypeError: Передаваемый объект не является списком.
@@ -43,3 +46,4 @@ print(sum_numbers([True, False, 2, "100", "2.8"]))
 # sum_numbers([True, False, 2]) - 2
 # sum_numbers([True, False, 2, '100']) - 102
 # sum_numbers([True, False, 2, '100', '2.8']) - 102
+# sum_numbers([2, '4', -2]) - 4

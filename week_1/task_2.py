@@ -12,7 +12,7 @@ def count_word(text):
     Функция проверяет что передаваемый аргумент является строкой, если нет
     то падает исключение TypeError. Так-же проверяет, что текст не пустой.
     Пустой текст - это текст в котором не содержится никаких символов.
-    Если текст пустой, падает исключение TypeError
+    Если текст пустой, падает исключение ValueError
 
     С помощью for и метода строк split(), происходит перебор слов. Во время перебора
     каждое слово проверяется на содержание символов пунктуации или иных других. Они отсеиваются
@@ -32,12 +32,14 @@ def count_word(text):
         if len(filtered_word) >= 2:
             dict_words[filtered_word] = dict_words.get(filtered_word, 0) + 1
 
-        if not dict_words:
-            raise ValueError("Передаваемая строка не содержит слов")
+    if not dict_words:
+        raise ValueError("Передаваемая строка не содержит слов")
+    
     return dict_words
 
-
-print(count_word("а"))
+if __name__ == "__main__":
+    
+    print(count_word("а"))
 
 # Тест-кейсы
 #  count_word("python3") -  # {'python3': 1}
