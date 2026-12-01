@@ -1,47 +1,70 @@
+from datetime import datetime
+
 expenses = []
 
 
-def add(category, quantity, price):
-    if type(category) is not str:
-        raise ValueError('Неверное имя')
-    if type(quantity) is not int or quantity < 1:
-        raise ValueError('Количество должно быть положительным целым числом')
-    if type(price) is not int or price < 0:
-        raise ValueError('Стоимость должна быть целым положительным числом')
-    
+def convertation_price(price):
+    if price.isalnum():
+        return int(price)
+    elif price.replace(".", "").isalnum():
+        return int(price.replace(".", ""))
+
+
+def add(name, price):
+    if type(name) is not str:
+        raise ValueError("Некорректное имя")
+    if not price.replace(".", "").isalnum():
+        raise ValueError("Стоимость должна быть целым положительным числом")
+    if name in ("name", "price", "date") or price in ("name", "price", "date"):
+        raise ValueError("Неккоректные данные для записи.")
+
     if not expenses:
-        expenses.append({category: quantity*price})
+        expenses.append(
+            {"name": name, "price": price, "date": str(datetime.date(datetime.now()))}
+        )
     else:
-        for date in expenses:
-            if category in date:
-                date[category] = date.get(category) + quantity*price
-        
-        
+        for expenditure in expenses:
+            if expenditure["name"] == name:
+                # old_price = expenditure.get("price")
+                # new_price = int(old_price.replace(".", "")) + pri
+                expenditure["price"] = (expenditure.get("price")) + price
+            else:
+                expenses.append(
+                    {
+                        "name": name,
+                        "price": price,
+                        "date": str(datetime.date(datetime.now())),
+                    }
+                )
+                break
+
+
 def list_expenses():
     return expenses
 
+
 if __name__ == "__main__":
-    
-    print('\nДля добавления расходов введите: add.\n Для отображения покупок введите: list\n Для выхода из программы введите: exit\n\n')
-    
-    while n:= input('Введите команду: '):
+    print(
+        "\nДля добавления расходов введите: add.\n Для отображения покупок введите: list\n Для выхода из программы введите: exit\n\n"
+    )
+
+    while n := input("\nВведите команду: "):
         match n.lower():
-            case 'add':
-                print('add')
-                category = input("Введите кат: ")
-                quantity = int(input("Введите количество: "))
-                price = int(input("Введите затраченую сумму: "))
+            case "add":
                 try:
-                    add(category, quantity, price)
-                    print('Данные успешно добавлены')
+                    add(
+                        name := input("Введите имя товара: "),
+                        price := input("Введите затраченую сумму: "),
+                    )
+
+                    print("\nДанные успешно добавлены!!!")
+
                 except ValueError:
-                    print('Введите данные еще раз')
-                    n = 'add'
-                    continue
-                
-            case 'list':
+                    print("\nНекорректные данные, повторите попытку\n")
+
+            case "list":
                 print(list_expenses())
-                
-            case 'exit':
-                print("Программа завершена")
+
+            case "exit":
+                print("Программа завершена\n")
                 break
