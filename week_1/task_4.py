@@ -63,8 +63,8 @@ def write_count_lines(filename, line_count):
         )
 
     with open(filename, "w", encoding="utf-8") as file:
-        number_lines_str = str(line_count) + "\n"
-        file.write(number_lines_str)
+        line_count_str = str(line_count) + "\n"
+        file.write(line_count_str)
 
 
 if __name__ == "__main__":
