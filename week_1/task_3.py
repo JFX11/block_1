@@ -4,6 +4,7 @@
 
 from datetime import datetime
 
+INVALID_DATE_MARKER = "9999-99-99"
 
 def check_key_task(task):
     """Функция для проверки наличия ключей в задаче.
@@ -13,7 +14,7 @@ def check_key_task(task):
 
     Функция написана для использования в конструкции match/case
     """
-    if type(task) != dict or "name" not in task:
+    if type(task) is not dict or "name" not in task:
         return "incorrect_task"
     elif "name" in task and "status" in task and "date" in task:
         return "full_task"
@@ -124,7 +125,6 @@ def sorted_list_tasks(tasks):
 
 
 if __name__ == "__main__":
-    INVALID_DATE_MARKER = "9999-99-99"
 
     list_tasks = [
         {"name": "Али", "status": "Выполнено", "date": "17.05.2026"},
