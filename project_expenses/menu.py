@@ -3,11 +3,16 @@ from datetime import datetime
 expenses = []
 
 
+def update_price(old_price, new_price) -> str:
+    result = f"{(old_price + new_price) // 100}.{(old_price + new_price) % 100}"
+    return result
+    
+    
 def convertation_price(price):
     if price.isalnum():
-        return int(price)
+        return int(price) * 100
     elif price.replace(".", "").isalnum():
-        return int(price.replace(".", ""))
+        return int(price.replace(".", "")) * 10
 
 
 def add(name, price):
@@ -27,7 +32,7 @@ def add(name, price):
             if expenditure["name"] == name:
                 # old_price = expenditure.get("price")
                 # new_price = int(old_price.replace(".", "")) + pri
-                expenditure["price"] = (expenditure.get("price")) + price
+                expenditure["price"] = update_price(convertation_price((expenditure.get("price"))), convertation_price(price))
             else:
                 expenses.append(
                     {
