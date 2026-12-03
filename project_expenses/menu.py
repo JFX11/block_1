@@ -3,16 +3,17 @@ from datetime import datetime
 expenses = []
 
 
-def update_price(old_price, new_price) -> str:
-
-    return f"{int((old_price + new_price) // 100)}.{(old_price + new_price) % 100}"
+def update_price(old_price, new_price) -> float:
+    price = f"{(old_price + new_price) // 100}.{(old_price + new_price) % 100}"
+    return float(price)
 
 
 def convertation_price(price):
-    if price.isalnum():
+    if type(price) is int:
         return int(price) * 100
 
-    elif price.replace(".", "").isalnum():
+    elif type(price) is float:
+        price = str(price)
         rub_and_kopeck = price.split(".")
         kopeck = rub_and_kopeck[1]
 
@@ -25,6 +26,11 @@ def convertation_price(price):
 
         return int(rub_and_kopeck[0] + rub_and_kopeck[1])
 
+def check_price(price):
+    if price.isalnum():
+        return int(price)
+    elif price.replace(".", "").isalnum():
+        return float(price)
 
 def add(name, price):
     if type(name) is not str:
@@ -36,23 +42,25 @@ def add(name, price):
 
     if not expenses:
         expenses.append(
-            {"name": name, "price": price, "date": str(datetime.date(datetime.now()))}
+            {"name": name, "price": check_price(price), "date": str(datetime.date(datetime.now()))}
         )
-    else:
+    elif expenses:
+        flag = False
         for expenditure in expenses:
             if expenditure["name"] == name:
                 expenditure["price"] = update_price(
                     convertation_price((expenditure.get("price"))),
-                    convertation_price(price),
+                    convertation_price(check_price(price)),
                 )
-                break
-        expenses.append(
-            {
-                "name": name,
-                "price": price,
-                "date": str(datetime.date(datetime.now())),
-            }
-        )
+                flag = True
+        if not flag:
+            expenses.append(
+                {
+                    "name": name,
+                    "price": check_price(price),
+                    "date": str(datetime.date(datetime.now())),
+                }
+            )
 
 
 def list_expenses():
