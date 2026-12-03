@@ -4,15 +4,26 @@ expenses = []
 
 
 def update_price(old_price, new_price) -> str:
-    result = f"{(old_price + new_price) // 100}.{(old_price + new_price) % 100}"
-    return result
-    
-    
+
+    return f"{int((old_price + new_price) // 100)}.{(old_price + new_price) % 100}"
+
+
 def convertation_price(price):
     if price.isalnum():
         return int(price) * 100
+
     elif price.replace(".", "").isalnum():
-        return int(price.replace(".", "")) * 10
+        rub_and_kopeck = price.split(".")
+        kopeck = rub_and_kopeck[1]
+
+        if len(kopeck) == 1:
+            rub_and_kopeck[1] = kopeck.ljust(2, "0")
+
+        elif len(kopeck) > 2:
+            kopeck = int(int(kopeck) / 10)
+            rub_and_kopeck[1] = str(kopeck)
+
+        return int(rub_and_kopeck[0] + rub_and_kopeck[1])
 
 
 def add(name, price):
@@ -30,18 +41,18 @@ def add(name, price):
     else:
         for expenditure in expenses:
             if expenditure["name"] == name:
-                # old_price = expenditure.get("price")
-                # new_price = int(old_price.replace(".", "")) + pri
-                expenditure["price"] = update_price(convertation_price((expenditure.get("price"))), convertation_price(price))
-            else:
-                expenses.append(
-                    {
-                        "name": name,
-                        "price": price,
-                        "date": str(datetime.date(datetime.now())),
-                    }
+                expenditure["price"] = update_price(
+                    convertation_price((expenditure.get("price"))),
+                    convertation_price(price),
                 )
                 break
+        expenses.append(
+            {
+                "name": name,
+                "price": price,
+                "date": str(datetime.date(datetime.now())),
+            }
+        )
 
 
 def list_expenses():
