@@ -34,7 +34,7 @@ def validate_date(dict_item):
                             return 0
 
 
-def to_kopecks(price):
+def to_kopecks(price) -> int:
     try:
         if price.isalnum():
             return int(price) * 100
@@ -56,17 +56,21 @@ def to_kopecks(price):
         raise ValueError("Некорректный формат")
 
 
-def add_kopecks(a, b):
+def add_kopecks(a, b) -> int:
     return a + b
 
 
-def format_kopecks(kopecks):
-    if kopecks <= 99:
-        return f"{0}.{kopecks:02d}"
-    return f"{}"
+def format_kopecks(kopecks) -> str:
+    if kopecks < 0:
+        raise ValueError('Цена должна быть положительным числом')
+    return f"{kopecks // 100}.{kopecks % 100:02d}"
 
+        
+        
 
 s = ["150", "150.5", "150.50", "150.05", "0.05", "10", "150.", "150.555", "", "-5"]
-print(f"{99:02d}")
-print(f"{50:02d}")
-print(f"{0:02d}")
+
+s = [15000, 130, 155, 15015, 0, 5, 99, 100, 15005]
+
+for num in s:
+    print(format_kopecks(num))
