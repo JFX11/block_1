@@ -3,7 +3,7 @@ from datetime import datetime
 expenses = []
 
 
-def update_price(old_price, new_price) -> float:
+def update_price(old_price, new_price):
     price = f"{(old_price + new_price) // 100}.{(old_price + new_price) % 100}"
     return float(price)
 
@@ -26,13 +26,15 @@ def convertation_price(price):
 
         return int(rub_and_kopeck[0] + rub_and_kopeck[1])
 
+
 def check_price(price):
     if price.isalnum():
         return int(price)
     elif price.replace(".", "").isalnum():
         return float(price)
 
-def add(name, price):
+
+def check_arguments(name, price):
     if type(name) is not str:
         raise ValueError("Некорректное имя")
     if not price.replace(".", "").isalnum():
@@ -40,19 +42,28 @@ def add(name, price):
     if name in ("name", "price", "date") or price in ("name", "price", "date"):
         raise ValueError("Неккоректные данные для записи.")
 
+
+def add(name, price):
+    flag = False
+
     if not expenses:
         expenses.append(
-            {"name": name, "price": check_price(price), "date": str(datetime.date(datetime.now()))}
+            {
+                "name": name,
+                "price": check_price(price),
+                "date": str(datetime.date(datetime.now())),
+            }
         )
+
     elif expenses:
-        flag = False
         for expenditure in expenses:
             if expenditure["name"] == name:
                 expenditure["price"] = update_price(
-                    convertation_price((expenditure.get("price"))),
+                    convertation_price(expenditure["price"]),
                     convertation_price(check_price(price)),
                 )
                 flag = True
+
         if not flag:
             expenses.append(
                 {
@@ -68,6 +79,8 @@ def list_expenses():
 
 
 if __name__ == "__main__":
+    print(update_price(15000, 5))
+
     print(
         "\nДля добавления расходов введите: add.\n Для отображения покупок введите: list\n Для выхода из программы введите: exit\n\n"
     )
@@ -90,5 +103,5 @@ if __name__ == "__main__":
                 print(list_expenses())
 
             case "exit":
-                print("Программа завершена\n")
+                print("\nПрограмма завершена")
                 break
