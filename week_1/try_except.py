@@ -33,31 +33,40 @@ def validate_date(dict_item):
                         except ValueError:
                             return 0
 
-expenses = []
-def add(name, price):
-    if type(name) is not str:
-        raise ValueError("Некорректное имя")
-    if not price.replace(".", "").isalnum():
-        raise ValueError("Стоимость должна быть целым положительным числом")
-    if name in ("name", "price", "date") or price in ("name", "price", "date"):
-        raise ValueError("Неккоректные данные для записи.")
 
-    if not expenses:
-        expenses.append(
-            {"name": name, "price": price, "date": str(datetime.date(datetime.now()))}
-        )
-    else:
-        for expenditure in expenses:
-            if expenditure["name"] == name:
-                print('совпадение')
-                break
-        expenses.append(
-            {
-                "name": name,
-                "price": price,
-                "date": str(datetime.date(datetime.now())),
-            }
-        )
+def to_kopecks(price):
+    try:
+        if price.isalnum():
+            return int(price) * 100
+
+        elif price.replace(".", "").isalnum():
+            rub, kop = price.split(".")
+            if kop == "":
+                return int(rub) * 100
+            elif len(kop) == 1:
+                kop = kop.ljust(2, "0")
+                return (int(rub) * 100) + int(kop)
+            elif len(kop) == 2:
+                return (int(rub) * 100) + int(kop)
+            else:
+                return (int(rub) * 100) + int(kop[:2])
+        else:
+            raise ValueError("Некорректный формат")
+    except ValueError:
+        raise ValueError("Некорректный формат")
 
 
-for 
+def add_kopecks(a, b):
+    return a + b
+
+
+def format_kopecks(kopecks):
+    if kopecks <= 99:
+        return f"{0}.{kopecks:02d}"
+    return f"{}"
+
+
+s = ["150", "150.5", "150.50", "150.05", "0.05", "10", "150.", "150.555", "", "-5"]
+print(f"{99:02d}")
+print(f"{50:02d}")
+print(f"{0:02d}")
