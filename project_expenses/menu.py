@@ -3,35 +3,38 @@ from datetime import datetime
 expenses = []
 
 
-def update_price(old_price, new_price):
-    price = f"{(old_price + new_price) // 100}.{(old_price + new_price) % 100}"
-    return float(price)
+def to_kopecks(price) -> int:
+    try:
+        if price.isalnum():
+            return int(price) * 100
+
+        elif price.replace(".", "").isalnum():
+            rub, kop = price.split(".")
+            if kop == "":
+                return int(rub) * 100
+            elif len(kop) == 1:
+                kop = kop.ljust(2, "0")
+                return (int(rub) * 100) + int(kop)
+            elif len(kop) == 2:
+                return (int(rub) * 100) + int(kop)
+            else:
+                return (int(rub) * 100) + int(kop[:2])
+        else:
+            raise ValueError("Некорректный формат")
+    except ValueError:
+        raise ValueError("Некорректный формат")
 
 
-def convertation_price(price):
-    if type(price) is int:
-        return int(price) * 100
-
-    elif type(price) is float:
-        price = str(price)
-        rub_and_kopeck = price.split(".")
-        kopeck = rub_and_kopeck[1]
-
-        if len(kopeck) == 1:
-            rub_and_kopeck[1] = kopeck.ljust(2, "0")
-
-        elif len(kopeck) > 2:
-            kopeck = int(int(kopeck) / 10)
-            rub_and_kopeck[1] = str(kopeck)
-
-        return int(rub_and_kopeck[0] + rub_and_kopeck[1])
+def add_kopecks(a, b) -> int:
+    return a + b
 
 
-def check_price(price):
-    if price.isalnum():
-        return int(price)
-    elif price.replace(".", "").isalnum():
-        return float(price)
+def format_kopecks(kopecks) -> str:
+    if kopecks < 0:
+        raise ValueError('Цена должна быть положительным числом')
+        
+    return f"{kopecks // 100}.{kopecks % 100:02d}"
+
 
 
 def check_arguments(name, price):
@@ -50,7 +53,7 @@ def add(name, price):
         expenses.append(
             {
                 "name": name,
-                "price": check_price(price),
+                "price": to_kopecks(price),
                 "date": str(datetime.date(datetime.now())),
             }
         )
@@ -58,34 +61,33 @@ def add(name, price):
     elif expenses:
         for expenditure in expenses:
             if expenditure["name"] == name:
-                expenditure["price"] = update_price(
-                    convertation_price(expenditure["price"]),
-                    convertation_price(check_price(price)),
-                )
+                expenditure["price"] = add_kopecks(expenditure["price"], to_kopecks(price))
                 flag = True
 
         if not flag:
             expenses.append(
                 {
                     "name": name,
-                    "price": check_price(price),
+                    "price": to_kopecks(price),
                     "date": str(datetime.date(datetime.now())),
                 }
             )
 
 
 def list_expenses():
+    for buy in expenses:
+        return f"{buy["name"]}\n{format_kopecks(buy['price'])}\n{buy["date"]}\n"
+
     return expenses
 
 
 if __name__ == "__main__":
-    print(update_price(15000, 5))
 
     print(
         "\nДля добавления расходов введите: add.\n Для отображения покупок введите: list\n Для выхода из программы введите: exit\n\n"
     )
 
-    while n := input("\nВведите команду: "):
+    while n := input("\nВведите команду: \n"):
         match n.lower():
             case "add":
                 try:
