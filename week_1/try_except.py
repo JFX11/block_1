@@ -62,15 +62,9 @@ def add_kopecks(a, b) -> int:
 
 def format_kopecks(kopecks) -> str:
     if kopecks < 0:
-        raise ValueError('Цена должна быть положительным числом')
+        raise ValueError("Цена должна быть положительным числом")
     return f"{kopecks // 100}.{kopecks % 100:02d}"
 
-        
-        
 
-s = ["150", "150.5", "150.50", "150.05", "0.05", "10", "150.", "150.555", "", "-5"]
-
-s = [15000, 130, 155, 15015, 0, 5, 99, 100, 15005]
-
-for num in s:
-    print(format_kopecks(num))
+s = {"name": 1}
+s["prs"]
