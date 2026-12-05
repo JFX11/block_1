@@ -31,13 +31,14 @@ def add_kopecks(a, b) -> int:
 
 def format_kopecks(kopecks) -> str:
     if kopecks < 0:
-        raise ValueError('Цена должна быть положительным числом')
-        
+        raise ValueError("Цена должна быть положительным числом")
+
     return f"{kopecks // 100}.{kopecks % 100:02d}"
 
 
-
 def check_arguments(name, price):
+    if not name or not price:
+        raise ValueError("Неккоректные данные")
     if type(name) is not str:
         raise ValueError("Некорректное имя")
     if not price.replace(".", "").isalnum():
@@ -58,10 +59,12 @@ def add(name, price):
             }
         )
 
-    elif expenses:
+    else:
         for expenditure in expenses:
             if expenditure["name"] == name:
-                expenditure["price"] = add_kopecks(expenditure["price"], to_kopecks(price))
+                expenditure["price"] = add_kopecks(
+                    expenditure["price"], to_kopecks(price)
+                )
                 flag = True
 
         if not flag:
@@ -76,25 +79,25 @@ def add(name, price):
 
 def list_expenses():
     for buy in expenses:
-        return f"{buy["name"]}\n{format_kopecks(buy['price'])}\n{buy["date"]}\n"
+        print(f"\n{buy['name']}, {format_kopecks(buy['price'])}, {buy['date']}\n")
 
     return expenses
 
 
 if __name__ == "__main__":
-
     print(
         "\nДля добавления расходов введите: add.\n Для отображения покупок введите: list\n Для выхода из программы введите: exit\n\n"
     )
 
-    while n := input("\nВведите команду: \n"):
+    while n := input("\nВведите команду: "):
         match n.lower():
             case "add":
                 try:
-                    add(
-                        name := input("Введите имя товара: "),
-                        price := input("Введите затраченую сумму: "),
-                    )
+                    name = input("Введите имя товара: ")
+                    price = input("Введите затраченую сумму: ")
+                    check_arguments(name, price)
+
+                    add(name, price)
 
                     print("\nДанные успешно добавлены!!!")
 
@@ -102,8 +105,11 @@ if __name__ == "__main__":
                     print("\nНекорректные данные, повторите попытку\n")
 
             case "list":
-                print(list_expenses())
+                list_expenses()
 
             case "exit":
                 print("\nПрограмма завершена")
                 break
+
+            case _:
+                print("\nПовторите попытку!!!")
