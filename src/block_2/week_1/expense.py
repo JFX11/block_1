@@ -1,8 +1,11 @@
-from datetime import datetime
+import test_expense
 
 
 class Expense:
-    def __init__(self, name: str, amount: int):
+    def __init__(self, name: str, amount: int, date: str):
         self.name = name
         self.amount = amount
-        self.date = str(datetime.date(datetime.now()))
+        self.date = date
+
+
+test_expense.check_class()
