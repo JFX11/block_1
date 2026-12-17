@@ -95,11 +95,11 @@ def edit():
                     new_name = input("\nВведите новое имя: ")
                     new_price = input("\nВведите новую сумму: ")
                     check_arguments(new_name, new_price)
-                    EXPENSES[int(n) - 1]["name"], EXPENSES[int(n)]["price"] = (
+                    EXPENSES[int(n) - 1]["name"], EXPENSES[int(n)-1]["price"] = (
                         new_name,
                         to_kopecks(new_price),
                     )
-                    print("Имя и цена обновлена")
+                    print("Параметры обнолены")
                 case "0":
                     break
                 case _:
@@ -110,6 +110,20 @@ def edit():
             json.dump(EXPENSES, f, ensure_ascii=False, indent=2)
     else:
         print("Изменение отменено")
+        
+        
+def delete():
+    dt = {}
+    for i, buy in enumerate(EXPENSES, start=1):
+        print(f"{i}) {buy['name']}, {format_kopecks(buy['price'])}, {buy['date']}")
+        dt[str(i)] = (buy["name"], buy["price"], buy["date"])
+        
+    n = input("Выберите, какую покупку вы хотите удалить(Для выхода введите 0): ")
+    
+    del EXPENSES[int(n)-1]
+    
+    with open("expenses_json", "w", encoding="utf-8") as f:
+        json.dump(EXPENSES, f, ensure_ascii=False, indent=2)
 
 
 def list_expenses():
