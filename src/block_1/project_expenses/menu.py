@@ -1,14 +1,22 @@
+import json
+import sys
 from datetime import datetime
 
-expenses = []
+EXPENSES = []
 
 
 def to_kopecks(price) -> int:
+    if not price:
+        raise ValueError("Некорректный формат")
+    if price[0] == ".":
+        price = "0" + price
+    price = price.strip().replace(",", ".")
     try:
-        if price.isalnum():
+        if price.isdigit():
             return int(price) * 100
 
-        elif price.replace(".", "").isalnum():
+        else:
+            price = str(round(float(price), 2))
             rub, kop = price.split(".")
             if kop == "":
                 return int(rub) * 100
@@ -19,8 +27,6 @@ def to_kopecks(price) -> int:
                 return (int(rub) * 100) + int(kop)
             else:
                 return (int(rub) * 100) + int(kop[:2])
-        else:
-            raise ValueError("Некорректный формат")
     except ValueError:
         raise ValueError("Некорректный формат")
 
@@ -41,50 +47,88 @@ def check_arguments(name, price):
         raise ValueError("Неккоректные данные")
     if type(name) is not str:
         raise ValueError("Некорректное имя")
-    if not price.replace(".", "").isalnum():
+    if not price.replace(".", "").replace(",", "").isdigit():
         raise ValueError("Стоимость должна быть целым положительным числом")
     if name in ("name", "price", "date") or price in ("name", "price", "date"):
         raise ValueError("Неккоректные данные для записи.")
 
 
 def add(name, price):
-    flag = False
 
-    if not expenses:
-        expenses.append(
-            {
-                "name": name,
-                "price": to_kopecks(price),
-                "date": str(datetime.date(datetime.now())),
-            }
-        )
+    EXPENSES.append(
+        {
+            "name": name,
+            "price": to_kopecks(price),
+            "date": str(datetime.date(datetime.now())),
+        }
+    )
 
+    with open("expenses_json", "w", encoding="utf-8") as f:
+        json.dump(EXPENSES, f, ensure_ascii=False, indent=2)
+
+
+def edit():
+    dt = {}
+    for i, buy in enumerate(EXPENSES, start=1):
+        print(f"{i}) {buy['name']}, {format_kopecks(buy['price'])}, {buy['date']}")
+        dt[str(i)] = (buy["name"], buy["price"], buy["date"])
+        counter = i
+
+    n = input("Введите номер покупки для изменения(Для отмены введите 0): ")
+
+    if n != "0" and n <= str(counter):
+        massage = "Выберите, что именно вы хотите изменить(Для выхода введите 0)\n 1) name\n2) price\n3) name, price\n\n"
+        print(massage)
+        while edit_arg := input():
+            match edit_arg:
+                case "1":
+                    new_name = input("\nВведите новое имя: ")
+                    check_arguments(new_name, "100")
+                    EXPENSES[int(n) - 1]["name"] = new_name
+                    print("Имя обновлено")
+                case "2":
+                    new_price = input("\nВведите новую сумму: ")
+                    check_arguments("mock", new_price)
+                    EXPENSES[int(n) - 1]["price"] = to_kopecks(new_price)
+                    print("Цена обновленна")
+                case "3":
+                    new_name = input("\nВведите новое имя: ")
+                    new_price = input("\nВведите новую сумму: ")
+                    check_arguments(new_name, new_price)
+                    EXPENSES[int(n) - 1]["name"], EXPENSES[int(n)]["price"] = (
+                        new_name,
+                        to_kopecks(new_price),
+                    )
+                    print("Имя и цена обновлена")
+                case "0":
+                    break
+                case _:
+                    print(massage)
+                    continue
+
+        with open("expenses_json", "w", encoding="utf-8") as f:
+            json.dump(EXPENSES, f, ensure_ascii=False, indent=2)
     else:
-        for expenditure in expenses:
-            if expenditure["name"] == name:
-                expenditure["price"] = add_kopecks(
-                    expenditure["price"], to_kopecks(price)
-                )
-                flag = True
-
-        if not flag:
-            expenses.append(
-                {
-                    "name": name,
-                    "price": to_kopecks(price),
-                    "date": str(datetime.date(datetime.now())),
-                }
-            )
+        print("Изменение отменено")
 
 
 def list_expenses():
-    for buy in expenses:
-        print(f"\n{buy['name']}, {format_kopecks(buy['price'])}, {buy['date']}\n")
-
-    return expenses
+    for buy in EXPENSES:
+        print(f"{buy['name']}, {format_kopecks(buy['price'])}, {buy['date']}")
 
 
 if __name__ == "__main__":
+    try:
+        with open("expenses_json", "r", encoding="utf-8") as f:
+            if f.read():
+                f.seek(0)
+                EXPENSES = json.load(f)
+    except FileNotFoundError:
+        print("json файл не найден. Создаю новый ...")
+    except json.JSONDecodeError:
+        print("\nОшибка чтения json, выполняю остановку программы ...\n")
+        sys.exit(1)
+
     print(
         "\nДля добавления расходов введите: add.\n Для отображения покупок введите: list\n Для выхода из программы введите: exit\n\n"
     )
@@ -103,7 +147,8 @@ if __name__ == "__main__":
 
                 except ValueError:
                     print("\nНекорректные данные, повторите попытку\n")
-
+            case "edit":
+                edit()
             case "list":
                 list_expenses()
 
