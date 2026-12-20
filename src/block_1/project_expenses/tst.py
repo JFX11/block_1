@@ -1,3 +1,2 @@
-from datetime import date, datetime
-
-print(date.fromisoformat("2026-12-15"))
+s = "0001"
+print(int(s))

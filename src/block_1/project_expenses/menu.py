@@ -13,20 +13,31 @@ def to_kopecks(price) -> int:
     price = price.strip().replace(",", ".")
     try:
         if price.isdigit():
-            return int(price) * 100
+            if int(price) != 0:
+                return int(price) * 100
 
         else:
             price = str(round(float(price), 2))
             rub, kop = price.split(".")
             if kop == "":
-                return int(rub) * 100
+                res_1 = int(rub) * 100
+                if res_1 > 0:
+                    return res_1
             elif len(kop) == 1:
                 kop = kop.ljust(2, "0")
-                return (int(rub) * 100) + int(kop)
+                res_2 = (int(rub) * 100) + int(kop)
+                if res_2 > 0:
+                    return res_2
             elif len(kop) == 2:
-                return (int(rub) * 100) + int(kop)
+                res_3 = (int(rub) * 100) + int(kop)
+                if res_3 > 0:
+                    return res_3
             else:
-                return (int(rub) * 100) + int(kop[:2])
+                res_4 = (int(rub) * 100) + int(kop[:2])
+                if res_4 > 0:
+                    return res_4
+
+        raise ValueError("Сумма должна быть больше 0")
     except ValueError:
         raise ValueError("Некорректный формат")
 
@@ -52,18 +63,12 @@ def check_arguments_price(price):
         raise ValueError("Неккоректная сумма")
     if not price.replace(".", "").replace(",", "").isdigit():
         raise ValueError("Стоимость должна быть целым положительным числом")
-    if int(price) < 1:
-        raise ValueError("Стоимость должна быть целым положительным числом")
     if price in ("name", "price", "date"):
         raise ValueError("Введите число")
 
 
-def is_valid_date(date, fmt="%Y-%m-%d") -> bool:
-    try:
-        datetime.strptime(date, fmt)
-        return True
-    except ValueError:
-        return False
+def is_valid_date(date, fmt="%Y-%m-%d"):
+    return datetime.strptime(date, fmt).strftime("%Y-%m-%d")
 
 
 def write_file():
@@ -91,45 +96,76 @@ def edit():
             print(f"{i}) {buy['name']}, {format_kopecks(buy['price'])}, {buy['date']}")
             dt[str(i)] = (buy["name"], buy["price"], buy["date"])
 
-        n = int(input("Введите номер покупки для изменения(Для отмены введите 0): "))
+        while n := input("Введите номер покупки для изменения(Для отмены введите 0): "):
+            if n != "0" and n.isdigit() and int(n) <= len(dt):
+                while edit_arg := int(
+                    input(
+                        "Выберите, что именно вы хотите изменить(Для выхода введите 0)\n1) name\n2) price\n3) name, price\n"
+                    )
+                ):
+                    match edit_arg:
+                        case "1":
+                            while True:
+                                try:
+                                    new_name = input("\nВведите новое имя: ")
+                                    check_arguments_name(new_name)
+                                    EXPENSES[int(n) - 1]["name"] = new_name
+                                    print("\nИмя обновлено")
+                                    break
+                                except ValueError:
+                                    print("Некорректное имя. Попроубуйте еще раз.")
+                                    continue
 
-        if n != "0" and n <= len(dt):
-            while edit_arg := input(
-                "Выберите, что именно вы хотите изменить(Для выхода введите 0)\n1) name\n2) price\n3) name, price\n"
-            ):
-                match edit_arg:
-                    case "1":
-                        new_name = input("\nВведите новое имя: ")
-                        check_arguments_name(new_name)
-                        EXPENSES[int(n) - 1]["name"] = new_name
-                        print("\nИмя обновлено")
-                        break
-                    case "2":
-                        new_price = input("\nВведите новую сумму: ")
-                        check_arguments_price(new_price)
-                        EXPENSES[int(n) - 1]["price"] = to_kopecks(new_price)
-                        print("\nЦена обновленна")
-                        break
-                    case "3":
-                        new_name = input("\nВведите новое имя: ")
-                        new_price = input("\nВведите новую сумму: ")
-                        check_arguments_name(new_name)
-                        check_arguments_price(new_price)
-                        EXPENSES[int(n) - 1]["name"], EXPENSES[int(n) - 1]["price"] = (
-                            new_name,
-                            to_kopecks(new_price),
-                        )
-                        print("\nПараметры обновлены")
-                        break
-                    case "0":
-                        break
-                    case _:
-                        print("\nОшибка. Повторите пожалуйста")
-                        continue
+                        case "2":
+                            while True:
+                                try:
+                                    new_price = input("\nВведите новую сумму: ")
+                                    check_arguments_price(new_price)
+                                    EXPENSES[int(n) - 1]["price"] = to_kopecks(
+                                        new_price
+                                    )
+                                    print("\nЦена обновленна")
+                                    break
+                                except ValueError:
+                                    print("Некорректная сумма. Попробуйте еще раз")
+                                    continue
+                        case "3":
+                            while True:
+                                try:
+                                    new_name = input("\nВведите новое имя: ")
+                                    new_price = input("\nВведите новую сумму: ")
+                                    check_arguments_name(new_name)
+                                    check_arguments_price(new_price)
+                                    (
+                                        EXPENSES[int(n) - 1]["name"],
+                                        EXPENSES[int(n) - 1]["price"],
+                                    ) = (
+                                        new_name,
+                                        to_kopecks(new_price),
+                                    )
+                                    print("\nПараметры обновлены")
+                                    break
+                                except ValueError:
+                                    print(
+                                        "Некорректные аргументы. Попробуйте еще раз.\n"
+                                    )
+                                    continue
+                        case "0":
+                            print("Выход из режима выора параметров для изменения")
+                            break
+                        case _:
+                            print("\nОшибка. Повторите пожалуйста")
+                            continue
 
-            write_file()
-        else:
-            print("Изменение отменено")
+                    write_file()
+
+            elif n == "0":
+                print("Выход из режима редактирования")
+                break
+
+            else:
+                print("Ошибка выбора покупки. Выберите товар из списка")
+                continue
     else:
         print("Список покупок пуст, изменять нечего")
 
@@ -162,19 +198,27 @@ def delete():
         print("Список покупок пуст, изменять нечего")
 
 
-def filter_date(date):
-    if is_valid_date(date):
-        if EXPENSES:
-            filt = [x for x in EXPENSES if x["date"] == date]
-            if filt:
-                for n in filt:
-                    print(f"{n['name']}, {format_kopecks(n['price'])}, {n['date']}")
-            else:
-                print("По данной дате покупок нет")
+def search_date():
+    flag = True
+    while flag:
+        try:
+            date = is_valid_date(input("Введите дату в формате YYYY-MM-DD: "))
+
+        except ValueError:
+            print("\nОшибка формата даты.\n")
+            continue
         else:
-            print("Список покупок пуст")
-    else:
-        print("\nНеккоректная дата\n")
+            if EXPENSES:
+                filt = [x for x in EXPENSES if x["date"] == date]
+                if filt:
+                    for n in filt:
+                        print(f"{n['name']}, {format_kopecks(n['price'])}, {n['date']}")
+                else:
+                    print("По данной дате покупок нет")
+            else:
+                print("Список покупок пуст")
+
+            flag = False
 
 
 def list_expenses():
@@ -201,7 +245,7 @@ if __name__ == "__main__":
     print("Для отображения покупок введите: list")
     print("Для изменения покупки программы введите: edit")
     print("Для удаления покупки, введите: delete")
-    print("Для вывода покупок зя дату, введите: filter")
+    print("Для вывода покупок за дату, введите: filter")
     print("Для выхода из программы введите: exit\n")
 
     while n := input("\nВведите команду: "):
@@ -224,8 +268,7 @@ if __name__ == "__main__":
             case "delete":
                 delete()
             case "filter":
-                date = input("Введите дату в формате YYYY-MM-DD: ")
-                filter_date(date)
+                search_date()
             case "list":
                 list_expenses()
 
