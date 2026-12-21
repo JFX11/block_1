@@ -91,81 +91,105 @@ def add(name, price):
 
 def edit():
     if EXPENSES:
-        dt = {}
-        for i, buy in enumerate(EXPENSES, start=1):
-            print(f"{i}) {buy['name']}, {format_kopecks(buy['price'])}, {buy['date']}")
-            dt[str(i)] = (buy["name"], buy["price"], buy["date"])
-
-        while n := input("Введите номер покупки для изменения(Для отмены введите 0): "):
-            if n != "0" and n.isdigit() and int(n) <= len(dt):
-                while edit_arg := int(
-                    input(
-                        "Выберите, что именно вы хотите изменить(Для выхода введите 0)\n1) name\n2) price\n3) name, price\n"
+        while True:
+            try:
+                dt = {}
+                for i, buy in enumerate(EXPENSES, start=1):
+                    print(
+                        f"{i}) {buy['name']}, {format_kopecks(buy['price'])}, {buy['date']}"
                     )
-                ):
-                    match edit_arg:
-                        case "1":
-                            while True:
-                                try:
-                                    new_name = input("\nВведите новое имя: ")
-                                    check_arguments_name(new_name)
-                                    EXPENSES[int(n) - 1]["name"] = new_name
-                                    print("\nИмя обновлено")
-                                    break
-                                except ValueError:
-                                    print("Некорректное имя. Попроубуйте еще раз.")
-                                    continue
+                    dt[str(i)] = (buy["name"], buy["price"], buy["date"])
 
-                        case "2":
-                            while True:
-                                try:
-                                    new_price = input("\nВведите новую сумму: ")
-                                    check_arguments_price(new_price)
-                                    EXPENSES[int(n) - 1]["price"] = to_kopecks(
-                                        new_price
-                                    )
-                                    print("\nЦена обновленна")
-                                    break
-                                except ValueError:
-                                    print("Некорректная сумма. Попробуйте еще раз")
-                                    continue
-                        case "3":
-                            while True:
-                                try:
-                                    new_name = input("\nВведите новое имя: ")
-                                    new_price = input("\nВведите новую сумму: ")
-                                    check_arguments_name(new_name)
-                                    check_arguments_price(new_price)
-                                    (
-                                        EXPENSES[int(n) - 1]["name"],
-                                        EXPENSES[int(n) - 1]["price"],
-                                    ) = (
-                                        new_name,
-                                        to_kopecks(new_price),
-                                    )
-                                    print("\nПараметры обновлены")
-                                    break
-                                except ValueError:
-                                    print(
-                                        "Некорректные аргументы. Попробуйте еще раз.\n"
-                                    )
-                                    continue
-                        case "0":
-                            print("Выход из режима выора параметров для изменения")
-                            break
-                        case _:
-                            print("\nОшибка. Повторите пожалуйста")
-                            continue
-
-                    write_file()
-
-            elif n == "0":
-                print("Выход из режима редактирования")
-                break
-
+                n = int(
+                    input(
+                        "\nВведите номер покупки для изменения(Для отмены введите 0): \n"
+                    )
+                )
+            except ValueError:
+                print("Ошибка. Повторите попытку")
             else:
-                print("Ошибка выбора покупки. Выберите товар из списка")
-                continue
+                if n != 0 and 0 <= int(n) <= len(dt):
+                    while True:
+                        try:
+                            n_1 = int(
+                                input(
+                                    "Выберите, что именно вы хотите изменить(Для выхода введите 0)\n1) name\n2) price\n3) name, price\n"
+                                )
+                            )
+                        except ValueError:
+                            print("Ошибка. Повторите попытку")
+                            continue
+                        else:
+                            match n_1:
+                                case 1:
+                                    while True:
+                                        try:
+                                            new_name = input("\nВведите новое имя: ")
+                                            check_arguments_name(new_name)
+                                            EXPENSES[int(n) - 1]["name"] = new_name
+                                            print("\nИмя обновлено")
+                                            write_file()
+                                            break
+                                        except ValueError:
+                                            print(
+                                                "Некорректное имя. Попроубуйте еще раз."
+                                            )
+                                            continue
+
+                                case 2:
+                                    while True:
+                                        try:
+                                            new_price = input("\nВведите новую сумму: ")
+                                            check_arguments_price(new_price)
+                                            EXPENSES[int(n) - 1]["price"] = to_kopecks(
+                                                new_price
+                                            )
+                                            print("\nЦена обновленна")
+                                            write_file()
+                                            break
+                                        except ValueError:
+                                            print(
+                                                "Некорректная сумма. Попробуйте еще раз"
+                                            )
+                                            continue
+                                case 3:
+                                    while True:
+                                        try:
+                                            new_name = input("\nВведите новое имя: ")
+                                            new_price = input("\nВведите новую сумму: ")
+                                            check_arguments_name(new_name)
+                                            check_arguments_price(new_price)
+                                            (
+                                                EXPENSES[int(n) - 1]["name"],
+                                                EXPENSES[int(n) - 1]["price"],
+                                            ) = (
+                                                new_name,
+                                                to_kopecks(new_price),
+                                            )
+                                            print("\nПараметры обновлены")
+                                            write_file()
+                                            break
+                                        except ValueError:
+                                            print(
+                                                "Некорректные аргументы. Попробуйте еще раз.\n"
+                                            )
+                                            continue
+                                case 0:
+                                    print(
+                                        "Выход из режима выбора параметров для изменения"
+                                    )
+                                    break
+                                case _:
+                                    print("\nОшибка. Повторите пожалуйста")
+                                    continue
+
+                elif n == 0:
+                    print("Выход из режима редактирования")
+                    break
+
+                else:
+                    print("Ошибка выбора покупки. Выберите товар из списка")
+                    continue
     else:
         print("Список покупок пуст, изменять нечего")
 
