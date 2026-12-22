@@ -14,3 +14,5 @@ text.txt
 try_except
 try_except.py
 expenses_json
+uv.lock
+pytest.ini
